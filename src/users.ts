@@ -41,7 +41,6 @@ async function createDataDirIfNotExists() {
 /**
  * Adds a user to track.
  * @param userId The leetcode user id to add.
- * 
  */
 export async function addUser(userId: string) : Promise<boolean> {
   if(!await userExists(userId)) {
@@ -68,5 +67,50 @@ export async function addUser(userId: string) : Promise<boolean> {
   } catch (error) {
     console.error('Error adding user:', error);
     return false;
+  }
+}
+
+/**
+ * Adds a user to track.
+ * @param userId The leetcode user id to add.
+ */
+export async function removeUser(userId: string) : Promise<boolean> {
+  if(!await userExists(userId)) {
+    console.error('users/removeUser: User doesn\'t exist.');
+    return false;
+  }
+
+  await createDataDirIfNotExists();
+
+  try {
+    const data = await fs.readFile(dataPath, 'utf-8');
+    const userInfo = JSON.parse(data);
+
+    if (userInfo[userId]) {
+      delete userInfo[userId];
+    } else {
+      return false;
+    }
+
+    fs.writeFile(dataPath, JSON.stringify(userInfo))
+
+    return true;
+  } catch (error) {
+    console.error('Error removing user:', error);
+    return false;
+  }
+}
+
+export async function getUsers() : Promise<{[key: string] : UserEntry}> {
+  await createDataDirIfNotExists();
+
+  try {
+    const data = await fs.readFile(dataPath, 'utf-8');
+    const userInfo = JSON.parse(data);
+
+    return userInfo;
+  } catch (error) {
+    console.error('Error getting users:', error);
+    return {};
   }
 }
