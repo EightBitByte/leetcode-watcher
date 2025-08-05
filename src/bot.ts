@@ -2,7 +2,7 @@
 //
 // Implements the scheduling and basic function of the bot.
 
-import { Client, GatewayIntentBits, Collection } from "discord.js";
+import { Client, GatewayIntentBits, Collection, MessageFlags } from "discord.js";
 import dotenv from "dotenv";
 import * as fs from 'fs';
 import * as path from 'path';
@@ -54,9 +54,15 @@ client.on('interactionCreate', async (interaction) => {
     } catch (error) {
         console.error(error);
         if (interaction.deferred || interaction.replied) {
-            await interaction.followUp({ content: 'There was an error while executing this command!', ephemeral: true });
+            await interaction.followUp({ 
+              content: 'There was an error while executing this command!', 
+              flags: MessageFlags.Ephemeral,
+            });
         } else {
-            await interaction.reply({ content: 'There was an error while executing this command!', ephemeral: true });
+            await interaction.reply({ 
+              content: 'There was an error while executing this command!', 
+              flags: MessageFlags.Ephemeral,
+            });
         }
     }
 });

@@ -1,7 +1,8 @@
 // users.ts
 //
 // Stores and reads information about users.
-import fs from "fs/promises";
+import * as fs from "fs/promises"
+import * as path from "path";
 
 import { userExists, getUserAvatar } from "./leetcode"
 
@@ -10,6 +11,31 @@ const dataPath = './data/user-info.json'
 type UserEntry = {
   id: string,
   avatarURL: string,
+}
+
+async function createDataDirIfNotExists() {
+  const directoryPath = path.dirname(dataPath);
+
+  try {
+    await fs.mkdir(directoryPath, { recursive: true });
+  } catch (error) {
+    console.error(`Error creating directory '${directoryPath}':`, error);
+    throw error;
+  }
+
+  try {
+    await fs.access(dataPath, fs.constants.F_OK);
+    console.log(`File '${dataPath}' already exists.`);
+  } catch (error: any) {
+    if (error.code === 'ENOENT') {
+      console.log(`File '${dataPath}' does not exist. Creating...`);
+      await fs.writeFile(dataPath, "{\n\n}");
+      console.log(`File '${dataPath}' created successfully.`);
+    } else {
+      console.error(`Error accessing file '${dataPath}':`, error);
+      throw error;
+    }
+  }
 }
 
 /**
@@ -23,6 +49,8 @@ export async function addUser(userId: string) : Promise<boolean> {
     return false;
   }
 
+  await createDataDirIfNotExists();
+
   try {
     const data = await fs.readFile(dataPath, 'utf-8');
     const userInfo = JSON.parse(data);
@@ -33,6 +61,8 @@ export async function addUser(userId: string) : Promise<boolean> {
         avatarURL: await getUserAvatar(userId),
       } as UserEntry;
     }
+
+    fs.writeFile(dataPath, JSON.stringify(userInfo))
 
     return true;
   } catch (error) {
