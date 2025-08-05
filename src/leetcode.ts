@@ -56,9 +56,8 @@ export async function userExists(username: string): Promise<Boolean> {
 export async function getRecentSubmissions(username: string): Promise<Submission[]> {
   const query = `
     {
-      recentSubmissionList(username: "${username}", limit: 10) {
+      recentAcSubmissionList(username: "${username}", limit: 10) {
         timestamp
-        statusDisplay
         title
         titleSlug
       }
@@ -70,7 +69,9 @@ export async function getRecentSubmissions(username: string): Promise<Submission
       headers: { "Content-Type": "application/json" }
     });
 
-    return response.data.data.recentSubmissionList;
+    console.log("RESPONSE", response.data.data.recentAcSubmissionList)
+
+    return response.data.data.recentAcSubmissionList;
   } catch (error) {
     console.error("Error fetching LeetCode data:", error);
     return [];
@@ -120,21 +121,47 @@ function getUniqueSubmissions(submissions: Submission[]): Submission[] {
  * @returns A list of solved submissions as strings.
  */
 export async function solvedToday(username: string, timestampsEnabled: boolean): Promise<string[]> {
-  // TODO: Add timezones so it checks based on PDT/PST, rather than just 24 hours ago.
-  const twentyFourHoursAgo = Math.floor(Date.now() / 1000) - SECONDS_IN_DAY;
+  const now = new Date();
+  const midnightToday = now.setHours(0, 0, 0, 0) / 1000;
   let submissions: Submission[] = await getRecentSubmissions(username);
-
-  console.log(`Checking ${username}'s submissions for daily update..`);
-  console.log(submissions);
 
   try {
     return getUniqueSubmissions(submissions.filter(submission =>
-      submission.timestamp >= twentyFourHoursAgo 
-      && submission.statusDisplay === "Accepted"
+      submission.timestamp >= midnightToday 
     )).map(submission => 
       `[${submission.title}](https://leetcode.com/problems/${submission.titleSlug})${timestampsEnabled ? ` <t:${submission.timestamp}:t>` : ""}`);
   } catch (error) {
     console.error("Error fetching LeetCode data:", error);
     return [];
+  }
+}
+
+
+export async function getUserAvatar(username: string): Promise<string> {
+  const query = `
+      query getUserProfile($username: String!) {
+        matchedUser(username: $username) {
+          profile {
+            userAvatar
+          }
+        }
+      }
+    `;
+
+  try {
+    const response = await axios.post(
+      "https://leetcode.com/graphql", 
+      { 
+        query,
+        variables: { username }, 
+       }, {
+        headers: { "Content-Type": "application/json" }
+      }
+    );
+
+    return response.data.data.matchedUser.profile.userAvatar;
+  } catch (error) {
+    console.error("Error fetching LeetCode data:", error);
+    return "Oops! We couldn't find that user. Check your spelling and try again.";
   }
 }

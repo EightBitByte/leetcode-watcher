@@ -2,40 +2,62 @@
 //
 // Implements the scheduling and basic function of the bot.
 
-import { Client, GatewayIntentBits, TextChannel, Collection } from "discord.js";
-import schedule from "node-schedule";
+import { Client, GatewayIntentBits, Collection } from "discord.js";
 import dotenv from "dotenv";
-import { getRecentSubmissions, solvedInLastHour } from "./leetcode";
-import { readCommands } from "./read-commands"
+import * as fs from 'fs';
+import * as path from 'path';
 import { Command } from "./types";
 
 // Pull login token from the .env file
 dotenv.config();
 const TOKEN = process.env.DISCORD_TOKEN!;
 
-export const client = new Client({ 
-  intents: [GatewayIntentBits.Guilds]
+export const client = new Client({
+    intents: [GatewayIntentBits.Guilds]
 });
 
-let commands: Collection<string, Command> = readCommands();
+// Create a collection to hold your commands
+const commands: Collection<string, Command> = new Collection();
+
+// Correctly read and load commands after bot startup
+function loadCommands() {
+    const commandsPath = path.join(__dirname, 'commands');
+    const commandFiles = fs.readdirSync(commandsPath)
+        .filter(file => file.endsWith('.ts') || file.endsWith('.js'));
+
+    for (const file of commandFiles) {
+        const command = require(path.join(commandsPath, file)).default;
+        commands.set(command.data.name, command);
+    }
+}
 
 client.once("ready", async () => {
-  console.log(`Logged in as ${client.user?.tag} -- Ready.`);
+    console.log(`Logged in as ${client.user?.tag} -- Ready.`);
+    
+    // Load commands after the bot is ready to ensure everything is set up correctly
+    loadCommands();
 });
 
-
 client.on('interactionCreate', async (interaction) => {
-    if (!interaction.isCommand()) return;
+    // Only handle command interactions
+    if (!interaction.isChatInputCommand()) return;
 
     const command = commands.get(interaction.commandName);
 
-    if (!command) return;
+    if (!command) {
+        console.error(`No command matching ${interaction.commandName} was found.`);
+        return;
+    }
 
     try {
         await command.execute(interaction);
     } catch (error) {
         console.error(error);
-        await interaction.reply({ content: 'There was an error while executing this command!', ephemeral: true });
+        if (interaction.deferred || interaction.replied) {
+            await interaction.followUp({ content: 'There was an error while executing this command!', ephemeral: true });
+        } else {
+            await interaction.reply({ content: 'There was an error while executing this command!', ephemeral: true });
+        }
     }
 });
 

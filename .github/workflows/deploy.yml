@@ -24,6 +24,7 @@ jobs:
       run: |
         ssh dev@${{ secrets.LINODE_IP }} << 'EOF'
         cd ~/bot
+        echo "DISCORD_TOKEN=${{secrets.DISCORD_TOKEN}}" > ~/bot/.env 
         git pull origin main
         npm install
         pm2 restart leetcode-watcher || pm2 start npm --name "leetcode-watcher" -- run server
