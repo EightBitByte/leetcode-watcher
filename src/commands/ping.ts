@@ -20,8 +20,11 @@ const replies: string[] = [
 ]
 
 
-// Returns a random reply from the replies defined above.
-function getRandomReply() {
+/**
+ * Chooses a random reply to ping our resident leetcoder, Jeff. 
+ * @returns A string containing the random, often sarcastic, reply.
+ */
+function getRandomReply(): string {
   const choice = Math.floor(Math.random() * replies.length);
   return replies[choice];
 }

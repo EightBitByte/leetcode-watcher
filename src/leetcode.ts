@@ -14,7 +14,11 @@ interface Submission {
 const SECONDS_IN_HR = 3600;
 const SECONDS_IN_DAY = 86400;
 
-// Returns whether or not the user is registered with LeetCode.
+/**
+ * Investigates whether or not the user is registered with Leetcode.
+ * @param username The username of the potential user to check
+ * @returns True if the username is registered with Leetcode.
+ */
 export async function userExists(username: string): Promise<Boolean> {
   const query = `
       query getUserProfile($username: String!) {
@@ -44,7 +48,11 @@ export async function userExists(username: string): Promise<Boolean> {
 }
 
 
-// Returns a list of the user's most recent submissions.
+/**
+ * Returns a list of the user's most recent submissions.
+ * @param username The username of the potential user to check
+ * @returns A list of {@link Submission}s.
+ */
 export async function getRecentSubmissions(username: string): Promise<Submission[]> {
   const query = `
     {
@@ -69,7 +77,12 @@ export async function getRecentSubmissions(username: string): Promise<Submission
   }
 }
 
-// Returns `true` if the user has solved a Leetcode problem in the last hour or not.
+
+/**
+ * Checks the submissions for a timestamp within the past hour.
+ * @param submissions A list of {@link Submission}s to iterate over.
+ * @returns Whether or not the player has solved a problem in the past hour.
+ */
 export function solvedInLastHour(submissions: Submission[]): boolean {
   const oneHourAgo = Math.floor(Date.now() / 1000) - SECONDS_IN_HR;
 
@@ -79,6 +92,12 @@ export function solvedInLastHour(submissions: Submission[]): boolean {
   );
 }
 
+
+/**
+ * Culls the repeat submissions from a list of submissions.
+ * @param submissions A list of {@link Submission}s to iterate over.
+ * @returns A list of unique {@link Submission}s from the inputted submissions.
+ */
 function getUniqueSubmissions(submissions: Submission[]): Submission[] {
   const uniqueSubmissions: { [title: string]: Submission } = {};
 
@@ -94,7 +113,14 @@ function getUniqueSubmissions(submissions: Submission[]): Submission[] {
 }
 
 
+/**
+ * Returns and formats today's solved submissions of the user.
+ * @param username The username of the Leetcode user to check.
+ * @param timestampsEnabled Whether or not to include timestamps
+ * @returns A list of solved submissions as strings.
+ */
 export async function solvedToday(username: string, timestampsEnabled: boolean): Promise<string[]> {
+  // TODO: Add timezones so it checks based on PDT/PST, rather than just 24 hours ago.
   const twentyFourHoursAgo = Math.floor(Date.now() / 1000) - SECONDS_IN_DAY;
   let submissions: Submission[] = await getRecentSubmissions(username);
 

@@ -3,7 +3,7 @@
 // Deploys the commands in src/commands to discord, so users can see which 
 // commands are available to them.
 
-import { client } from './bot';  // Import the client from bot.ts
+import { client } from './bot';
 import { SlashCommandBuilder } from 'discord.js';
 import * as fs from 'fs';
 import * as path from 'path';

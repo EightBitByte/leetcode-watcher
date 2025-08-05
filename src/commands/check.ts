@@ -17,6 +17,7 @@ const slashCommands = new SlashCommandBuilder()
       .setDescription('if enabled, also prints timestamp of solved problems')
       .setRequired(false));
 
+
 const checkCommand = {
   data: slashCommands,
   async execute(interaction: ChatInputCommandInteraction) {
@@ -25,7 +26,7 @@ const checkCommand = {
     const username: string = interaction.options.getString('username')!;
     const timestampsEnabled: boolean = interaction.options.getBoolean('timestamp')!;
     
-    if (!await userExists(username!)) {
+    if (!await userExists(username)) {
         await interaction.reply({ content: `Oops! User with name '${username}' cannot be found on LeetCode. Check your spelling and try again.`,
                                   flags: MessageFlags.Ephemeral});
         return;
